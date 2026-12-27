@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ni Challenge</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root { --bg:#000; --fg:#eee; --muted:#9a9a9a; }
+  body.light { --bg:#f4f4f4; --fg:#111; --muted:#666; }
+  body { background:var(--bg); color:var(--fg); font-family:-apple-system,"Helvetica Neue",Arial,sans-serif; min-height:100vh; transition:background .3s; }
+  #home { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:clamp(36px,6dvh,72px); padding:clamp(72px,14dvh,150px) 12px calc(48px + env(safe-area-inset-bottom)); background:#000; color:#fff; }
+  .home-title { margin:0; line-height:0; }
+  .title-float { position:relative; display:block; animation:title-float 5s ease-in-out infinite alternate; will-change:transform; }
+  .home-title img { display:block; width:min(98vw,980px); height:auto; animation:title-shadow 5s ease-in-out infinite alternate; }
+  .title-shine { position:absolute; inset:0; pointer-events:none; background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,0) 45%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 55%,transparent 60%); background-size:260% 100%; background-position:130% 0; -webkit-mask-image:url("assets/title-metal.png"); mask-image:url("assets/title-metal.png"); -webkit-mask-size:100% 100%; mask-size:100% 100%; mix-blend-mode:screen; animation:title-shine 4.6s ease-in-out infinite; }
+  @keyframes title-float { from{transform:translateY(3px)} to{transform:translateY(-7px)} }
+  @keyframes title-shadow { from{filter:drop-shadow(0 12px 16px rgba(0,0,0,.85)) drop-shadow(0 4px 5px rgba(0,0,0,.6))} to{filter:drop-shadow(0 26px 30px rgba(0,0,0,.9)) drop-shadow(0 7px 9px rgba(0,0,0,.55))} }
+  @keyframes title-shine { 0%{background-position:130% 0} 38%{background-position:-40% 0} 100%{background-position:-40% 0} }
+  .keys { width:min(94vw,660px); display:flex; flex-direction:column; gap:clamp(20px,3.4dvh,36px); }
+  .key { appearance:none; position:relative; width:100%; padding:0; border:none; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; filter:drop-shadow(0 14px 22px rgba(0,0,0,.75)) drop-shadow(0 4px 8px rgba(0,0,0,.6)); transition:transform 185ms cubic-bezier(.22,1.35,.32,1), filter 185ms ease; }
+  .key img { display:block; width:100%; height:auto; pointer-events:none; user-select:none; -webkit-user-drag:none; }
+  .key .btn-flash { position:absolute; inset:0; pointer-events:none; background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,0) 45%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 55%,transparent 62%); background-size:260% 100%; background-position:130% 0; -webkit-mask-image:var(--btn-img); mask-image:var(--btn-img); -webkit-mask-size:100% 100%; mask-size:100% 100%; mix-blend-mode:screen; opacity:0; }
+  .key.flash .btn-flash { animation:btn-flash 340ms ease-out; }
+  @keyframes btn-flash { 0%{background-position:130% 0;opacity:1} 100%{background-position:-40% 0;opacity:1} }
+  .key.pressed { transform:translateY(5px) scaleY(.962) scaleX(.994); filter:brightness(.8) contrast(1.07) drop-shadow(0 4px 8px rgba(0,0,0,.85)); transition-duration:95ms; }
+  #cat { display:none; max-width:1100px; margin:0 auto; padding:18px 14px calc(40px + env(safe-area-inset-bottom)); }
+  .topbar { display:flex; align-items:center; gap:14px; margin-bottom:20px; }
+  .back {
+    flex:0 0 auto; width:46px; height:46px; border-radius:50%; border:0; cursor:pointer;
+    background:radial-gradient(circle at 32% 28%,#fff,#c9c9c9 45%,#7d7d7d 100%);
+    box-shadow:0 4px 10px rgba(0,0,0,.55), inset 0 -2px 5px rgba(0,0,0,.4);
+    font-size:20px; color:#222; line-height:1; touch-action:manipulation;
+  }
+  .back:active { transform:translateY(2px); }
+  h2.cat-title {
+    font-family:Georgia,"Times New Roman",serif; font-weight:900; letter-spacing:.03em;
+    font-size:clamp(22px,6vw,36px); flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    background:linear-gradient(180deg,#fff,#bdbdbd 55%,#6f6f6f);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  body.light h2.cat-title { background:linear-gradient(180deg,#555,#111 60%,#444); -webkit-background-clip:text; background-clip:text; }
+  .toggles { display:flex; gap:8px; flex:0 0 auto; }
+  .toggle {
+    border:1px solid #555; background:#fff; color:#111; border-radius:999px;
+    padding:7px 13px; font-size:12px; font-weight:700; cursor:pointer; touch-action:manipulation;
+  }
+  body.light .toggle { background:#111; color:#fff; border-color:#111; }
+  .yearbar {
+    width:100%; text-align:left; border:0; cursor:pointer; margin:22px 0 14px;
+    padding:11px 16px; border-radius:8px;
+    font-family:Georgia,serif; font-weight:900; font-size:19px; letter-spacing:.14em; color:#1a1a1a;
+    background:linear-gradient(180deg,#f4f4f4,#c4c4c4 50%,#8e8e8e);
+    box-shadow:inset 0 1px 0 #fff, inset 0 -2px 4px rgba(0,0,0,.35), 0 3px 8px rgba(0,0,0,.4);
+    display:flex; justify-content:space-between; align-items:center; touch-action:manipulation;
+  }
+  .yearbar .arrow { transition:transform .25s; font-size:14px; }
+  .year.collapsed .arrow { transform:rotate(-90deg); }
+  .year.collapsed .grid { display:none; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px 12px; }
+  body.single .grid { grid-template-columns:1fr; max-width:520px; margin:0 auto; }
+  .card { min-width:0; }
+  .thumb { position:relative; aspect-ratio:9/16; border-radius:10px; overflow:hidden; background:#1a1a1a; cursor:pointer; }
+  .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .thumb video { width:100%; height:100%; object-fit:contain; background:#000; display:block; }
+  .play {
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:54px; height:54px; border-radius:50%; background:rgba(0,0,0,.55);
+    display:flex; align-items:center; justify-content:center; pointer-events:none;
+  }
+  .play::after { content:""; border-left:17px solid #fff; border-top:10px solid transparent; border-bottom:10px solid transparent; margin-left:5px; }
+  .meta { padding:8px 2px 0; }
+  .meta .t { font-size:14px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+  .meta .d { font-size:12px; color:var(--muted); margin-top:2px; letter-spacing:.06em; }
+  body.single .meta .t { font-size:16px; }
+</style>
+</head>
+<body>
+<section id="home">
+  <h1 class="home-title"><span class="title-float"><img src="assets/title-metal.png" alt="Ni Challenge" width="1894" height="568"><span class="title-shine" aria-hidden="true"></span></span></h1>
+  <div class="keys">
+    <button class="key" data-cat="solo" aria-label="Solo Challenge" style="--btn-img:url('assets/btn-solo.png')"><img src="assets/btn-solo.png" alt="Solo Challenge" width="1119" height="224" draggable="false"><span class="btn-flash" aria-hidden="true"></span></button>
+    <button class="key" data-cat="team" aria-label="Intra-group Challenge" style="--btn-img:url('assets/btn-intra.png')"><img src="assets/btn-intra.png" alt="Intra-group Challenge" width="1119" height="224" draggable="false"><span class="btn-flash" aria-hidden="true"></span></button>
+    <button class="key" data-cat="outside" aria-label="Inter-group Challenge" style="--btn-img:url('assets/btn-inter.png')"><img src="assets/btn-inter.png" alt="Inter-group Challenge" width="1119" height="229" draggable="false"><span class="btn-flash" aria-hidden="true"></span></button>
+  </div>
+</section>
+
+<section id="cat">
+  <div class="topbar">
+    <button class="back" id="backBtn" aria-label="Back">‹</button>
+    <h2 class="cat-title" id="catTitle"></h2>
+    <div class="toggles">
+      <button class="toggle" id="themeBtn">White</button>
+      <button class="toggle" id="colBtn">Single</button>
+    </div>
+  </div>
+  <div id="years"></div>
+</section>
+
+<script>
+const TITLES = { solo:"Solo Challenge", team:"Intra-group Challenge", outside:"Inter-group Challenge" };
+let DATA = null, currentVideo = null;
+let actx = null;
+function keySound(down){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime;
+    const osc = actx.createOscillator(), g = actx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(down ? 150 : 210, t);
+    osc.frequency.exponentialRampToValueAtTime(down ? 62 : 95, t + 0.11);
+    g.gain.setValueAtTime(down ? 0.5 : 0.32, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    osc.connect(g).connect(actx.destination); osc.start(t); osc.stop(t + 0.18);
+    const buf = actx.createBuffer(1, actx.sampleRate * 0.05, actx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+    const noise = actx.createBufferSource(); noise.buffer = buf;
+    const bp = actx.createBiquadFilter(); bp.type = "bandpass";
+    bp.frequency.value = down ? 900 : 1400; bp.Q.value = 2.5;
+    const ng = actx.createGain(); ng.gain.value = down ? 0.22 : 0.14;
+    noise.connect(bp).connect(ng).connect(actx.destination); noise.start(t);
+  }catch(e){}
+}
+document.querySelectorAll(".key").forEach(btn => {
+  const press = () => { btn.classList.add("pressed"); keySound(true); if (navigator.vibrate) navigator.vibrate(8); };
+  const release = () => { if (btn.classList.contains("pressed")) { btn.classList.remove("pressed"); btn.classList.remove("flash"); void btn.offsetWidth; btn.classList.add("flash"); keySound(false); } };
+  btn.addEventListener("pointerdown", press);
+  btn.addEventListener("pointerup", release);
+  btn.addEventListener("pointercancel", release);
+  btn.addEventListener("pointerleave", release);
+  btn.addEventListener("click", () => setTimeout(() => openCat(btn.dataset.cat), 130));
+});
+async function loadData(){
+  if (!DATA) DATA = await (await fetch("data.json")).json();
+  return DATA;
+}
+async function openCat(cat){
+  const data = await loadData();
+  document.getElementById("catTitle").textContent = TITLES[cat];
+  const wrap = document.getElementById("years");
+  wrap.innerHTML = "";
+  const byYear = {};
+  data[cat].forEach(it => (byYear[it.year] = byYear[it.year] || []).push(it));
+  Object.keys(byYear).sort().forEach(year => {
+    const sec = document.createElement("div"); sec.className = "year";
+    const bar = document.createElement("button"); bar.className = "yearbar";
+    bar.innerHTML = "<span>" + year + "</span><span class='arrow'>▾</span>";
+    bar.onclick = () => sec.classList.toggle("collapsed");
+    const grid = document.createElement("div"); grid.className = "grid";
+    byYear[year].forEach(it => {
+      const card = document.createElement("div"); card.className = "card";
+      card.innerHTML =
+        "<div class='thumb'><img loading='lazy' src='" + it.poster + "' alt=''><div class='play'></div></div>" +
+        "<div class='meta'><div class='t'></div><div class='d'>" + it.date + "</div></div>";
+      card.querySelector(".t").textContent = it.title;
+      const thumb = card.querySelector(".thumb");
+      thumb.onclick = () => {
+        if (thumb.querySelector("video")) return;
+        if (currentVideo) currentVideo.pause();
+        const v = document.createElement("video");
+        v.src = it.video; v.controls = true; v.autoplay = true;
+        v.preload = "none"; v.playsInline = true;
+        thumb.innerHTML = ""; thumb.appendChild(v);
+        currentVideo = v;
+        v.play().catch(()=>{});
+      };
+      grid.appendChild(card);
+    });
+    sec.appendChild(bar); sec.appendChild(grid); wrap.appendChild(sec);
+  });
+  document.getElementById("home").style.display = "none";
+  document.getElementById("cat").style.display = "block";
+  window.scrollTo(0, 0);
+}
+document.getElementById("backBtn").onclick = () => {
+  if (currentVideo) currentVideo.pause();
+  document.getElementById("cat").style.display = "none";
+  document.getElementById("home").style.display = "flex";
+  document.body.classList.remove("light");
+  document.getElementById("themeBtn").textContent = "White";
+  window.scrollTo(0, 0);
+};
+document.getElementById("themeBtn").onclick = e => {
+  const light = document.body.classList.toggle("light");
+  e.target.textContent = light ? "Black" : "White";
+};
+document.getElementById("colBtn").onclick = e => {
+  const single = document.body.classList.toggle("single");
+  e.target.textContent = single ? "Double" : "Single";
+};
+loadData();
+</script>
+</body>
+</html>
